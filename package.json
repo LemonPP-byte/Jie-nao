@@ -1,0 +1,17 @@
+{
+  "name": "skill-web",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "description": "Share nuwa persona skills on a webpage, powered by Claude API",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.32.1",
+    "express": "^4.21.2"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

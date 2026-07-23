@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>借脑 · 用大师的视角想问题</title>
+<style>
+  :root { --bg:#f7f8fa; --card:#ffffff; --line:#e3e6eb; --fg:#1f2430; --mut:#7a828f; --acc:#3b6cff; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;
+         background:var(--bg); color:var(--fg); line-height:1.6; }
+  .wrap { max-width:760px; margin:0 auto; padding:32px 20px 80px; }
+  h1 { font-size:22px; margin:0 0 4px; }
+  .sub { color:var(--mut); font-size:14px; margin-bottom:24px; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px; }
+  select, textarea, button { font:inherit; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--fg); }
+  select { padding:10px 12px; }
+  textarea { width:100%; padding:12px 14px; min-height:96px; resize:vertical; }
+  textarea::placeholder { font-size:12px; color:#1f2430; opacity:.2; line-height:1.7; }
+  button { padding:10px 20px; background:var(--acc); color:#ffffff; border:none; font-weight:600; cursor:pointer; }
+  button:disabled { opacity:.5; cursor:not-allowed; }
+  .out { margin-top:22px; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px 20px; min-height:60px; white-space:pre-wrap; box-shadow:0 1px 3px rgba(16,24,40,.06); }
+  .out:empty::before { content:"回答会显示在这里…"; color:var(--mut); }
+  .foot { color:var(--mut); font-size:12px; margin-top:24px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🧠 借脑</h1>
+  <div class="sub">借大师的脑子想问题 —— 选一位，把问题丢给他。</div>
+
+  <div class="row">
+    <select id="persona"></select>
+  </div>
+  <textarea id="msg" placeholder="试着问问，比如：&#10;· 思辨/决策：这两个方案我该怎么权衡？帮我想清楚。&#10;· 产品/用户：这个功能到底解决了用户什么问题？&#10;· 需求：用户说要更快，他真正想要的是什么？"></textarea>
+  <div class="row" style="margin-top:12px;">
+    <button id="send">发送</button>
+  </div>
+
+  <div class="out" id="out"></div>
+  <div class="foot">仅供体验，不保存任何对话记录。</div>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+
+fetch("/api/personas").then(r => r.json()).then(list => {
+  $("persona").innerHTML = list.map(p => `<option value="${p.id}">${p.label}</option>`).join("");
+});
+
+$("send").onclick = async () => {
+  const persona = $("persona").value;
+  const message = $("msg").value.trim();
+  if (!message) return;
+  $("send").disabled = true;
+  $("out").textContent = "";
+
+  try {
+    const resp = await fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ persona, message }),
+    });
+    if (!resp.ok) {
+      const j = await resp.json().catch(() => ({}));
+      $("out").textContent = "⚠️ " + (j.error || ("出错了 " + resp.status));
+      $("send").disabled = false;
+      return;
+    }
+    const reader = resp.body.getReader();
+    const dec = new TextDecoder();
+    let buf = "";
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buf += dec.decode(value, { stream: true });
+      const parts = buf.split("\n\n");
+      buf = parts.pop();
+      for (const part of parts) {
+        const line = part.replace(/^data: /, "");
+        if (!line) continue;
+        const evt = JSON.parse(line);
+        if (evt.text) $("out").textContent += evt.text;
+        if (evt.error) $("out").textContent += "\n⚠️ " + evt.error;
+      }
+    }
+  } catch (e) {
+    $("out").textContent = "⚠️ 网络出错了。";
+  } finally {
+    $("send").disabled = false;
+  }
+};
+</script>
+</body>
+</html>
