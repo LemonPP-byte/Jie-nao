@@ -1,30 +1,23 @@
-# 部署到 Vercel（免费，不用绑卡，不再 Bad gateway）
+# 部署到 Zeabur（国内外都能稳定访问）
 
-## A. 先把代码推到 GitHub
-1. 到 https://github.com/new 建一个空仓库（比如 jienao），别勾 README。
-2. 在本机项目目录执行（把 URL 换成你的仓库地址）：
-   git remote add origin https://github.com/你的用户名/jienao.git
-   git branch -M main
-   git push -u origin main
+现在的代码是标准 Node 服务，Zeabur 直接跑 `npm start` 即可，无需改动。
 
-## B. 在 Vercel 上线
-1. 打开 https://vercel.com ，用 GitHub 登录（免费，无需信用卡）。
-2. Add New… → Project → 选中刚才的仓库 → Import。
-3. Framework Preset 选 "Other"（保持默认即可，无需 Build Command）。
-4. 展开 Environment Variables，填：
+## A. 代码已在 GitHub
+仓库：https://github.com/LemonPP-byte/Jie-nao （main 分支）
+以后本地 `git push`，Zeabur 会自动重新部署。
+
+## B. 在 Zeabur 上线
+1. 打开 https://zeabur.com ，用 GitHub 登录（免费，无需绑卡）。
+2. Create Project → 选一个区域（想国内快就选香港/新加坡等就近节点）。
+3. Add Service → Git → 选中仓库 Jie-nao。
+   Zeabur 会自动识别为 Node 项目，用 npm install + npm start 启动。
+4. 进入该服务 → Variables（环境变量），添加：
    - ANTHROPIC_API_KEY = 你的 key
    - ANTHROPIC_BASE_URL = https://api.apixhm.com
-5. Deploy → 等一两分钟，给你一个固定网址：
-   https://jienao.vercel.app
-   这就是成品，发给谁都能用，不依赖你开机。
-
-## 结构说明（Vercel serverless）
-- public/index.html  → 网站首页（自动托管在根路径）
-- api/personas.js    → GET  /api/personas
-- api/chat.js        → POST /api/chat（流式）
-- skills/*.md        → 三个人物的系统提示词（随代码打包）
-- server.js          → 仅本地开发用（npm start），部署不用
+5. Networking → Generate Domain，生成一个 xxx.zeabur.app 域名（可自定义前缀）。
+   这个域名就是成品，发给别人用。
 
 ## 注意
-- key 只填在 Vercel 环境变量里，代码无硬编码。
-- 免费版有每月用量额度，体验完全够用。
+- key 只填在 Zeabur 的环境变量里，代码无硬编码。
+- 想要国内最稳，后续可在 Networking 绑自己的域名（需备案）。
+- 之前的 Vercel 部署可以留着不管，或删掉。
