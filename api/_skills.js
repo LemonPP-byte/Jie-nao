@@ -6,9 +6,10 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const SKILLS_DIR = join(__dirname, "..", "skills");
 
 export const PERSONAS = {
-  jobs: { label: "史蒂夫·乔布斯", file: "jobs.md" },
-  musk: { label: "埃隆·马斯克", file: "musk.md" },
-  pg:   { label: "Paul Graham", file: "pg.md" },
+  jobs:   { label: "史蒂夫·乔布斯", file: "jobs.md" },
+  musk:   { label: "埃隆·马斯克", file: "musk.md" },
+  pg:     { label: "Paul Graham", file: "pg.md" },
+  chesky: { label: "Brian Chesky", file: "chesky.md" },
 };
 
 function loadSkill(file) {
