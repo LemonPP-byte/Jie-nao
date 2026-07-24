@@ -19,10 +19,22 @@
   textarea::placeholder { font-size:12px; color:#1f2430; opacity:.2; line-height:1.7; }
   button { padding:10px 20px; background:var(--acc); color:#ffffff; border:none; font-weight:600; cursor:pointer; }
   button:disabled { opacity:.5; cursor:not-allowed; }
-  .out { margin-top:22px; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px 20px; min-height:60px; white-space:pre-wrap; box-shadow:0 1px 3px rgba(16,24,40,.06); }
+  .out { margin-top:22px; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px 20px; min-height:60px; box-shadow:0 1px 3px rgba(16,24,40,.06); line-height:1.7; }
+  .out p { margin:.5em 0; }
+  .out h1,.out h2,.out h3 { font-size:1em; font-weight:700; margin:1em 0 .3em; }
+  .out ul,.out ol { padding-left:1.4em; margin:.4em 0; }
+  .out li { margin:.2em 0; }
+  .out strong { font-weight:700; }
+  .out em { font-style:italic; }
+  .out code { background:#f0f2f5; border-radius:4px; padding:1px 5px; font-size:.88em; font-family:ui-monospace,monospace; }
+  .out pre { background:#f0f2f5; border-radius:8px; padding:12px 14px; overflow-x:auto; margin:.6em 0; }
+  .out pre code { background:none; padding:0; }
+  .out blockquote { border-left:3px solid var(--line); margin:.6em 0; padding:.2em .8em; color:var(--mut); }
+  .out hr { border:none; border-top:1px solid var(--line); margin:.8em 0; }
   .out:empty::before { content:"回答会显示在这里…"; color:var(--mut); }
   .foot { color:var(--mut); font-size:12px; margin-top:24px; }
 </style>
+<script src="https://cdn.jsdelivr.net/npm/marked@12/marked.min.js"></script>
 </head>
 <body>
 <div class="wrap">
@@ -53,8 +65,9 @@ $("send").onclick = async () => {
   const message = $("msg").value.trim();
   if (!message) return;
   $("send").disabled = true;
-  $("out").textContent = "";
+  $("out").innerHTML = "";
 
+  let mdBuf = "";  // 累积 markdown 原文，每次 chunk 后整体重新渲染
   try {
     const resp = await fetch("/api/chat", {
       method: "POST",
@@ -69,19 +82,22 @@ $("send").onclick = async () => {
     }
     const reader = resp.body.getReader();
     const dec = new TextDecoder();
-    let buf = "";
+    let sseRaw = "";
     while (true) {
       const { value, done } = await reader.read();
       if (done) break;
-      buf += dec.decode(value, { stream: true });
-      const parts = buf.split("\n\n");
-      buf = parts.pop();
+      sseRaw += dec.decode(value, { stream: true });
+      const parts = sseRaw.split("\n\n");
+      sseRaw = parts.pop();
       for (const part of parts) {
         const line = part.replace(/^data: /, "");
         if (!line) continue;
         const evt = JSON.parse(line);
-        if (evt.text) $("out").textContent += evt.text;
-        if (evt.error) $("out").textContent += "\n⚠️ " + evt.error;
+        if (evt.text) {
+          mdBuf += evt.text;
+          $("out").innerHTML = marked.parse(mdBuf);
+        }
+        if (evt.error) $("out").innerHTML += "<p>⚠️ " + evt.error + "</p>";
       }
     }
   } catch (e) {
