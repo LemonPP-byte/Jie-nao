@@ -23,10 +23,11 @@ const client = new Anthropic({ baseURL: BASE_URL }); // 走中转站；自动读
 // ---------- 加载三个 skill 的 SKILL.md 作为系统提示词 ----------
 const SKILLS_DIR = join(__dirname, "skills");
 const PERSONAS = {
-  jobs:   { label: "史蒂夫·乔布斯", file: "jobs.md" },
-  musk:   { label: "埃隆·马斯克",   file: "musk.md" },
-  pg:     { label: "Paul Graham",   file: "pg.md" },
-  chesky: { label: "Brian Chesky",  file: "chesky.md" },
+  jobs:     { label: "史蒂夫·乔布斯",       file: "jobs.md" },
+  musk:     { label: "埃隆·马斯克",         file: "musk.md" },
+  pg:       { label: "Paul Graham",         file: "pg.md" },
+  chesky:   { label: "Brian Chesky",        file: "chesky.md" },
+  goldratt: { label: "艾利·高德拉特",        file: "goldratt.md" },
 };
 
 // 追加到每个人物 system 末尾的强约束，强化人物感、去掉“Claude 本色”
